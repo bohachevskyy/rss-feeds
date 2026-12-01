@@ -1,0 +1,49 @@
+{
+  "extra_urls": [
+    "https://darioamodei.com/post/we-must-pace-the-frontier-part-2"
+  ],
+  "items": {
+    "https://darioamodei.com/essay/machines-of-loving-grace": {
+      "date": "2024-10-01",
+      "first_seen": "2026-12-01",
+      "summary": "I think and talk a lot about the risks of powerful AI. The company I’m the CEO of, Anthropic, does a lot of research on how to reduce these risks. Because of this, people sometimes draw the conclusion that I’m a pessimist or “doomer” who thinks AI will be mostly bad or dangerous. I don’t think that at all. In fact, one of my main reasons for focusing on risks is that they’re the only thing standing between us and what I see as a fundamentally positive future. I think that most people are underestimating just how radical the upside of AI could be, just as I think most people are underestimating how bad the risks could be.",
+      "title": "Machines of Loving Grace"
+    },
+    "https://darioamodei.com/essay/the-adolescence-of-technology": {
+      "date": "2026-01-26",
+      "first_seen": "2026-12-01",
+      "summary": "There is a scene in the movie version of Carl Sagan’s book Contact where the main character, an astronomer who has detected the first radio signal from an alien civilization, is being considered for the role of humanity’s representative to meet the aliens. The international panel interviewing her asks, “If you could ask [the aliens] just one question, what would it be?” Her reply is: “I’d ask them, ‘How did you do it? How did you evolve, how did you survive this technological adolescence without destroying yourself?” When I think about where humanity is now with AI—about what we’re on the cusp of—my mind keeps going back to that scene, because the question is so apt for our current situation, and I wish we had the aliens’ answer to guide us. I believe we are entering a rite of passage, both turbulent and inevitable, which will test who we are as a species. Humanity is about to be handed almost unimaginable power, and it is deeply unclear whether our social, political, and technological systems possess the maturity to wield it.",
+      "title": "The Adolescence of Technology"
+    },
+    "https://darioamodei.com/post/on-deepseek-and-export-controls": {
+      "date": "2025-01-01",
+      "first_seen": "2026-12-01",
+      "summary": "A few weeks ago I made the case for stronger US export controls on chips to China. Since then DeepSeek, a Chinese AI company, has managed to — at least in some respects — come close to the performance of US frontier AI models at lower cost.",
+      "title": "On DeepSeek and Export Controls"
+    },
+    "https://darioamodei.com/post/policy-on-the-ai-exponential": {
+      "date": "2026-06-10",
+      "first_seen": "2026-12-01",
+      "summary": "In one of the side plots to The Lord of the Rings, two of the Hobbits attempt to rouse Treebeard—a wise but ponderous sentient tree—to defend his forest from an army that is cutting it down. The problem is that Treebeard operates at a very different speed than the Hobbits. It takes him a full day simply to say hello to another tree, so getting him and his peers to act fast enough is nearly impossible.",
+      "title": "Policy on the AI Exponential"
+    },
+    "https://darioamodei.com/post/the-urgency-of-interpretability": {
+      "date": "2025-04-24",
+      "first_seen": "2026-12-01",
+      "summary": "In the decade that I have been working on AI, I’ve watched it grow from a tiny academic field to arguably the most important economic and geopolitical issue in the world. In all that time, perhaps the most important lesson I’ve learned is this: the progress of the underlying technology is inexorable, driven by forces too powerful to stop, but the way in which it happens—the order in which things are built, the applications we choose, and the details of how it is rolled out to society—are eminently possible to change, and it’s possible to have great positive impact by doing so. We can’t stop the bus, but we can steer it. In the past I’ve written about the importance of deploying AI in a way that is positive for the world, and of ensuring that democracies build and wield the technology before autocracies do. Over the last few months, I have become increasingly focused on an additional opportunity for steering the bus: the tantalizing possibility, opened up by some recent advances, that we could succeed at interpretability—that is, in understanding the inner workings of AI systems—before models reach an overwhelming level of power.",
+      "title": "The Urgency of Interpretability"
+    },
+    "https://darioamodei.com/post/we-must-pace-the-frontier": {
+      "date": "2026-09-12",
+      "first_seen": "2026-12-01",
+      "summary": "I have worked on AI for the last twelve years because I believe it could dramatically raise the quality of human life. I’ve written often about these incredible benefits: I believe that AI could cure most major diseases in the next 5–10 years, greatly accelerate economic growth rates, create a world of abundance and empowerment, and usher in a renaissance of democracy and freedom. I feel the urgency personally. My own father died of a disease that was cured just a few years after his death, and I myself survived an early-stage cancer that would not have been treatable even fifty years ago. Carefully wielded, AI can be the latest in a long line of technological miracles that have uplifted and ennobled humanity.",
+      "title": "We Must Pace the Frontier"
+    },
+    "https://darioamodei.com/post/we-must-pace-the-frontier-part-2": {
+      "date": "2026-11-30",
+      "first_seen": "2026-12-01",
+      "summary": "I started my career as a biologist, hoping to find better treatments for major diseases, including those which had affected my family and me. I joined the field of AI in 2014 because progress I had seen at the time convinced me that AI would eventually be the most effective way to accelerate these biomedical efforts. But I quickly came to understand that while these benefits were going to be at least as incredible as I imagined — in medicine, science, poverty reduction, and the quality of human life — AI would also bring serious risks. I realized that AI would, by capturing the incredible power of cognition, be capable of bringing about great good and great ill (much like the human mind itself). As early as 2016, long before Anthropic was founded, I got involved in work trying to understand and address AI’s risks — but the lack of easy answers made more urgent the basic, haunting question of whether to work in the field at all.",
+      "title": "We Must Pace the Frontier, Part 2"
+    }
+  }
+}
