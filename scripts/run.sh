@@ -1,23 +1,42 @@
 #!/bin/bash
-# Rebuild both feeds, validate them, and commit + push only if something changed.
-# Run by launchd every 3 hours (see scripts/install_launchd.sh).
+# Rebuild feeds, validate them, and commit + push only if something changed.
+#   scripts/run.sh                 both feeds
+#   scripts/run.sh dario           one feed (launchd runs each on its own schedule,
+#   scripts/run.sh morningbrew     see scripts/install_launchd.sh)
 set -uo pipefail
 export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 cd "$(dirname "$0")/.." || exit 1
 
+feeds=("$@")
+[ ${#feeds[@]} -eq 0 ] && feeds=(dario morningbrew)
+for f in "${feeds[@]}"; do
+  case "$f" in dario|morningbrew) ;; *) echo "unknown feed: $f"; exit 64 ;; esac
+done
+
+# One run at a time: a second run waits up to 10 minutes. A lock older than
+# an hour is left over from a crashed run and is taken over.
 LOCK=".git/rss-feeds.lock"
-if ! mkdir "$LOCK" 2>/dev/null; then
-  echo "$(date '+%F %T') another run is in progress; exiting"
+locked=
+for _ in $(seq 120); do
+  if mkdir "$LOCK" 2>/dev/null; then locked=1; break; fi
+  if [ -n "$(find "$LOCK" -maxdepth 0 -mmin +60 2>/dev/null)" ]; then
+    echo "removing stale lock"; rmdir "$LOCK" 2>/dev/null; continue
+  fi
+  sleep 5
+done
+if [ -z "$locked" ]; then
+  echo "$(date '+%F %T') another run still holds the lock; skipping ${*:-all}"
   exit 0
 fi
-trap 'rmdir "$LOCK"' EXIT
+trap 'rmdir "$LOCK" 2>/dev/null' EXIT
 
-echo "== $(date '+%F %T') run start"
+echo "== $(date '+%F %T') run start: ${feeds[*]}"
 git pull --ff-only --quiet || echo "WARNING git pull failed; continuing with the local copy"
 
 status=0
-python3 -m rssfeeds.dario || { echo "WARNING dario run had errors (exit $?)"; status=1; }
-python3 -m rssfeeds.morningbrew || { echo "WARNING morningbrew run had errors (exit $?)"; status=1; }
+for f in "${feeds[@]}"; do
+  python3 -m "rssfeeds.$f" || { echo "WARNING $f run had errors"; status=1; }
+done
 
 if ! python3 -m rssfeeds.validate feeds/*.xml; then
   echo "ERROR a feed failed validation; restoring the committed versions, nothing pushed"

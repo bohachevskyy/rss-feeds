@@ -80,13 +80,17 @@ class MorningBrewSample(unittest.TestCase):
 
 
 class MorningBrewImap(unittest.TestCase):
-    def test_fetch_and_config(self):
+    """Personal-mailbox rules: read-only, only crew@morningbrew.com bodies are downloaded."""
+
+    def run_fetch(self, ini_text, keychain_rc=0):
         import os
         import tempfile
         from unittest import mock
         from rssfeeds import morningbrew
 
         raw = SAMPLE.read_bytes()
+        froms = {b"7": b"Morning Brew <crew@morningbrew.com>", b"9": b"crew@morningbrew.com",
+                 b"11": b"Fake <crew@morningbrew.com.evil.example>"}
         calls = []
 
         class FakeImap:
@@ -95,31 +99,64 @@ class MorningBrewImap(unittest.TestCase):
             def __enter__(self): return self
             def __exit__(self, *a): return False
             def login(self, user, password): calls.append(("login", user, password))
+            def list(self):
+                return "OK", [b'(\\HasNoChildren) "/" "INBOX"',
+                              b'(\\All \\HasNoChildren) "/" "[Gmail]/All Mail"']
             def select(self, folder, readonly=False):
-                calls.append(("select", folder, readonly)); return "OK", [b"1"]
+                calls.append(("select", folder, readonly)); return "OK", [b"3"]
+            def store(self, *a): raise AssertionError("must not modify the mailbox")
             def uid(self, cmd, *args):
                 calls.append((cmd,) + args)
                 if cmd == "SEARCH":
-                    return "OK", [b"7 9"]
-                return "OK", [(b"1 (UID 7 BODY[] {%d}" % len(raw), raw), b")"]
+                    return "OK", [b" ".join(froms)]
+                if cmd != "FETCH":
+                    raise AssertionError(f"unexpected UID {cmd}")
+                if "HEADER.FIELDS (FROM)" in args[1]:
+                    return "OK", [x for u in args[0].split(b",") for x in
+                                  ((b"%s (UID %s BODY[HEADER.FIELDS (FROM)] {40}" % (u, u),
+                                    b"From: " + froms[u] + b"\r\n\r\n"), b")")]
+                return "OK", [(b"1 (UID %s BODY[] {%d}" % (args[0], len(raw)), raw), b")"]
 
         with tempfile.TemporaryDirectory() as d:
             ini = Path(d) / "mb.ini"
-            ini.write_text("[imap]\nhost = imap.example.com\nuser = brew-box@example.com\n")
+            ini.write_text(ini_text)
             os.chmod(ini, 0o600)
-            keychain = mock.Mock(returncode=0, stdout="app-pass\n")
+            keychain = mock.Mock(returncode=keychain_rc, stdout="app-pass\n" if keychain_rc == 0 else "")
             with mock.patch.object(morningbrew, "CONFIG", ini), \
                     mock.patch.object(morningbrew.subprocess, "run", return_value=keychain) as run, \
                     mock.patch.object(morningbrew.imaplib, "IMAP4_SSL", FakeImap):
                 cfg = morningbrew.load_config()
                 msgs = morningbrew.fetch_messages(cfg)
+        return cfg, msgs, calls, run
+
+    def test_gmail_fetch(self):
+        cfg, msgs, calls, run = self.run_fetch("[imap]\nhost = imap.gmail.com\nuser = me@gmail.example\n")
         self.assertEqual(cfg["password"], "app-pass")
         self.assertIn("rss-feeds-morningbrew", run.call_args[0][0])
-        self.assertIn(("login", "brew-box@example.com", "app-pass"), calls)
-        self.assertIn(("select", '"INBOX"', True), calls)
-        self.assertTrue(all("(BODY.PEEK[])" in c for c in calls if c[0] == "FETCH"))
+        self.assertIn("me@gmail.example", run.call_args[0][0])
+        self.assertIn(("login", "me@gmail.example", "app-pass"), calls)
+        self.assertIn(("select", '"[Gmail]/All Mail"', True), calls)  # All Mail, read-only
+        search = next(c for c in calls if c[0] == "SEARCH")
+        self.assertIn('"crew@morningbrew.com"', search)
+        fetches = [c for c in calls if c[0] == "FETCH"]
+        self.assertTrue(all("BODY.PEEK" in c[2] for c in fetches))
+        body_uids = [c[1] for c in fetches if c[2] == "(BODY.PEEK[])"]
+        self.assertEqual(body_uids, [b"7", b"9"])  # the look-alike sender's body is never downloaded
         self.assertEqual(len(msgs), 2)
         self.assertEqual(len(build_items(msgs, cfg["sender"], [cfg["user"]])), 1)
+
+    def test_missing_app_password_skips_quietly(self):
+        from rssfeeds import morningbrew
+        with self.assertRaises(morningbrew.NotConfigured):
+            self.run_fetch("[imap]\nhost = imap.gmail.com\nuser = me@gmail.example\n", keychain_rc=44)
+
+    def test_reader_name_scrubbed(self):
+        msg = load_sample(To="Taylor Sampleperson <brew-box@example.com>")
+        body = msg.get_body(preferencelist=("html",))
+        body.set_content(body.get_content().replace("Good morning.", "Good morning, Taylor."), subtype="html")
+        [item] = build_items([msg])
+        self.assertNotIn("Taylor", item["content_html"])
+        self.assertIn("Chipmakers have a very long weekend", item["content_html"])
 
 
 class Sanitizer(unittest.TestCase):
